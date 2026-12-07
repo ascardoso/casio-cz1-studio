@@ -2,566 +2,966 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FM Studio</title>
-<style>
-:root{color-scheme:dark;--bg:#12161d;--panel:#1a202b;--border:#2c3646;--text:#e6ebf2;--muted:#93a0b4;--accent:#83b9ff}
-*{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text)}
-header{padding:14px 20px;border-bottom:1px solid var(--border)}
-h1{margin:0;font-size:20px} small{color:var(--muted)}
-.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;max-width:1400px;margin:0 auto;padding:16px;align-items:start}
-aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-main{display:grid;gap:14px;min-width:0}
-details.group{margin:6px 0} details.group>summary{font-size:13px;opacity:.9}
-.voice{display:block;width:100%;text-align:left;margin-top:4px;padding:5px 8px;font:12px ui-monospace,Menlo,monospace}
-.voice.selected{border-color:var(--accent);background:#1f3150}
-table.params{border-collapse:collapse;font:12px ui-monospace,Menlo,monospace;margin-top:8px;width:100%}
-table.params th,table.params td{border:1px solid var(--border);padding:3px 6px;text-align:right;white-space:nowrap}
-table.params th{background:#232c3a;color:var(--muted);font-weight:600}
-.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px;margin:8px 0;font:13px ui-monospace,Menlo,monospace}
-.kv span b{color:var(--muted);font-weight:400}
-@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
-.card h2{margin:0 0 10px;font-size:15px}
-summary{cursor:pointer;font-weight:600}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select,input{font:inherit;color:var(--text);background:#232c3a;border:1px solid var(--border);border-radius:6px;padding:6px 10px}
-button{cursor:pointer} button:disabled{opacity:.45;cursor:default}
-.connbar{position:sticky;top:0;z-index:6;padding:10px 14px}
-.connbar select{max-width:230px}
-.dot{color:#4a5568;font-size:12px;white-space:nowrap}.dot.on{color:#8fdca0}
-.status,.muted{color:var(--muted)} .ok{color:#8fdca0} .bad{color:#ff9b9b}
-.monitor{height:200px;overflow:auto;background:#0f131a;border:1px solid var(--border);border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:10px 0}
-.voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:8px 0 0;font:13px ui-monospace,Menlo,monospace}
-.msg{border-top:1px solid var(--border);padding:10px 0}
-#message{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--border);padding:8px 2px;margin:0;z-index:6}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CZ-101 Studio — Patch Library</title>
+<style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#10141b;--panel:#191f29;--panel2:#202937;--border:#303b4c;--text:#edf2fa;--muted:#9aa9bc;--accent:#83b9ff;--danger:#ff8c91}*{box-sizing:border-box}body{background:var(--bg);color:var(--text);margin:0;font:14px/1.45 system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:8px 11px}button:hover{border-color:var(--accent)}button.active{border-color:var(--accent);background:#294467}input,select{color:var(--text);border:1px solid var(--border);background:#111720;border-radius:6px;min-width:0;padding:8px}input[type=range]{width:100%;accent-color:var(--accent);padding:0}header{border-bottom:1px solid var(--border);justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;display:flex}h1{margin:0;font-size:20px}h2{margin:0 0 12px;font-size:15px}h3{color:var(--muted);margin:0 0 10px;font-size:13px}small,.muted{color:var(--muted)}.actions,.tabs,.row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.layout{grid-template-columns:255px minmax(0,1fr);min-height:calc(100vh - 70px);display:grid}aside{border-right:1px solid var(--border);background:#141922;padding:16px}main{width:100%;min-width:0;max-width:1150px;margin:auto;padding:20px}#search{width:100%;margin:12px 0}.patchlist{gap:6px;display:grid}.patch{text-align:left;justify-content:space-between;gap:6px;width:100%;padding:11px;display:flex}.patch.selected{border-color:var(--accent);background:#263b54}.card{border:1px solid var(--border);background:var(--panel);border-radius:10px;margin-bottom:14px;padding:16px}.titlebar{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;display:flex}#patchName{flex:1;min-width:180px;font-size:20px;font-weight:650}.tabs{margin-bottom:14px}.tabs button{flex:1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;display:grid}.control{gap:7px;margin-bottom:14px;display:grid}.control label{color:var(--muted);justify-content:space-between;gap:8px;display:flex}.envelope{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;display:grid}.stage{border:1px solid var(--border);background:#151b24;border-radius:7px;min-width:0;padding:8px 5px}.stage strong{margin-bottom:8px;display:block}.stage label{color:var(--muted);margin:7px 0 3px;font-size:11px;display:block}.stage input{text-align:center;width:100%;padding:5px 2px}.graph{width:100%;height:150px;margin:8px 0;display:block}.status{color:var(--muted);font-size:12px}footer{border-top:1px solid var(--border);color:var(--muted);padding:16px 22px}.danger{color:var(--danger)}.monitor{border:1px solid var(--border);white-space:pre-wrap;word-break:break-all;background:#111720;border-radius:6px;height:180px;margin:10px 0;padding:8px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto}textarea{width:100%;color:var(--text);border:1px solid var(--border);resize:vertical;background:#111720;border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}.ok{color:#8fdca0}details.card>summary{cursor:pointer;font-size:15px;font-weight:600}details.card[open]>summary{margin-bottom:14px}.connbar{z-index:6;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;display:flex;position:sticky;top:0}.connbar select{max-width:230px}.sendbar{flex-wrap:wrap;align-items:center;gap:12px;display:flex}#message{z-index:6;background:var(--bg);border-top:1px solid var(--border);margin:0;padding:8px 2px;position:sticky;bottom:0}details.group{margin:6px 0}details.group>summary{cursor:pointer;opacity:.85;padding:6px 4px;font-size:13px;font-weight:600}details.group>.patch{margin-top:6px}@media (width<=760px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--border)}.patchlist{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.envelope{grid-template-columns:repeat(4,minmax(0,1fr))}header{flex-direction:column;align-items:flex-start;padding:14px}main{padding:12px}}</style>
 </head>
 <body>
 <header>
-  <h1>FM Studio</h1>
-  <small>Librarian for Yamaha DX7-format synths (TX7 first)</small>
+  <div>
+    <h1>CZ-101 Studio</h1>
+    <small>Patch librarian and editor for the Casio CZ-101</small>
+  </div>
+  <div class="actions">
+    <button id="exportAll">Backup library…</button>
+    <button id="importSyx" title="Import CZ tones from .syx files">Import SysEx…</button>
+    <button id="importAll">Import JSON…</button>
+    <input id="fileInput" type="file" accept=".json,application/json" hidden>
+  <input type="file" id="syxInput" accept=".syx" multiple hidden>
+  </div>
 </header>
 <div class="layout">
-<aside class="card" aria-label="Library">
-  <h2>Library</h2>
-  <input id="search" type="search" placeholder="Search voices" style="width:100%">
-  <div id="voiceList"></div>
-  <div class="actions" style="margin-top:10px">
-    <button id="exportBank" title="Save the selected voice's group as a 32-voice bank .syx">Export bank…</button>
-    <button id="exportVoice" title="Save the selected voice as a single-voice .syx">Export voice…</button>
-    <button id="deleteGroup">Delete group</button>
-  </div>
-  <div class="actions" style="margin-top:8px">
-    <button id="sendBank" title="Send the selected voice's 32-voice group to the synth (overwrites its memory)">Send bank to synth…</button>
-    <label class="muted"><input type="checkbox" id="verifyBank" checked> verify by reading back</label>
-    <button id="verifyNow" title="Read the synth's bank and compare it with the selected group (read-only)">Verify bank on synth</button>
-  </div>
-  <p class="status" id="libInfo"></p>
-</aside>
-<main>
-  <section class="card connbar" aria-label="MIDI connection">
-    <div class="actions">
-      <select id="outSelect" aria-label="Output port" title="Output port (to the synth's MIDI IN)"></select>
-      <select id="inSelect" aria-label="Input port" title="Input port (from the synth's MIDI OUT)"></select>
+  <aside>
+    <button id="newPatch" style="width:100%">＋ New patch</button>
+    <input id="search" placeholder="Search patches…" aria-label="Search patches">
+    <div id="patchList" class="patchlist"></div>
+    <p class="status">Auto-saved to disk when running as an app.</p>
+  </aside>
+  <main>
+    <section class="card connbar" aria-label="MIDI connection">
+      <select id="outSelect" aria-label="Output port" title="Output port (to the CZ-101's MIDI IN)"></select>
+      <select id="inSelect" aria-label="Input port" title="Input port (from the CZ-101's MIDI OUT)"></select>
       <button id="midiRefresh">Refresh</button>
       <button id="outConnect">Connect out</button>
       <button id="inConnect">Connect in</button>
       <button id="midiDisconnect">Disconnect</button>
       <span id="midiStatus" class="status">MIDI not connected</span>
-      <span id="rxDot" class="dot" title="Lit while anything arrives on the MIDI input. DX-family synths normally send Active Sensing about three times a second, so a dark light with the synth on suggests the cable from its MIDI OUT.">● IN</span>
+    </section>
+    <div class="titlebar">
+      <input id="patchName" aria-label="Patch name" value="">
+      <div class="actions">
+        <button id="duplicate">Duplicate</button>
+        <button id="exportPatch">Export patch</button>
+        <button id="delete" class="danger">Delete</button>
+      </div>
     </div>
-  </section>
-
-  <section class="card">
-    <h2>Capture from the synth</h2>
-    <div class="actions">
-      <label class="muted">Device channel <input id="devChannel" type="number" min="1" max="16" value="1" style="width:64px"></label>
-      <button id="reqBank">Request 32-voice bank</button>
-      <button id="reqVoice">Request single voice</button>
-      <button id="testNote" title="Plays C4 on the device channel: checks that the Mac can reach the synth">Play test note</button>
-      <button id="allNotesOff">All notes off</button>
+    <section class="card sendbar" aria-label="Send to the synth">
+      <label class="muted">Send to <select id="sendTarget"></select></label>
+      <button id="sendPatch">Send to CZ-101</button>
+      <label class="muted"><input type="checkbox" id="verifySend" checked> verify by reading back</label>
+      <label class="muted"><input type="checkbox" id="singleMsg"> single-message send</label>
+      <small class="muted" style="flex-basis:100%">The temp area stores nothing. Internal and Cartridge slots overwrite
+        the stored patch, and presets are ROM and can't be written. Your editor changes are included.</small>
+    </section>
+    <section class="card">
+      <h2>Patch settings</h2>
+      <div id="globalControls" class="grid"></div>
+    </section>
+    <div class="tabs" id="lineTabs">
+      <button data-line="1" class="active">Line 1</button>
+      <button data-line="2">Line 2</button>
     </div>
-    <p class="status">On the synth, set SYS INFO to AVAILABLE first (and memory protect OFF if it doesn't answer);
-      check the synth's manual for the exact steps. You can also start a dump from the synth's front panel.</p>
-    <p id="diag" class="status"></p>
-  </section>
-
-  <section class="card">
-    <h2>SysEx file</h2>
-    <div class="actions">
-      <button id="openSyx">Open .syx…</button>
-      <button id="addLib" disabled>Add to library</button>
-      <button id="saveSyx" disabled>Save last dump as .syx…</button>
-    </div>
-    <div id="analysis"></div>
-  </section>
-
-  <details class="card">
-    <summary>Monitor</summary>
-    <pre id="monitor" class="monitor"></pre>
-    <button id="clearMonitor">Clear monitor</button>
-  </details>
-  <section class="card">
-    <h2 id="voiceTitle">Voice</h2>
-    <div id="voiceDetail"><span class="muted">Select a voice in the library.</span></div>
-  </section>
-  <p id="message" class="status" role="status">Ready.</p>
-</main>
+    <section class="card">
+      <h2 id="lineTitle">Line 1</h2>
+      <div id="lineControls" class="grid"></div>
+    </section>
+    <section class="card">
+      <div class="titlebar">
+        <div>
+          <h2 id="envTitle">Envelope editor</h2>
+          <small>8 steps · rate and level 0–99 · steps after the end step are inactive</small>
+        </div>
+        <select id="envSelect" aria-label="Select envelope"></select>
+      </div>
+      <div class="actions">
+        <label class="muted">End step <select id="envEnd"></select></label>
+        <label class="muted">Sustain step <select id="envSustain"></select></label>
+      </div>
+      <svg id="graph" class="graph" viewBox="0 0 600 150"
+        role="img" aria-label="Envelope graph"></svg>
+      <div id="envelope" class="envelope"></div>
+    </section>
+    <details class="card" open>
+      <summary>Transfer banks</summary>
+      <h3>Get from the synth (read-only)</h3>
+      <p class="status" style="margin-top:0">Request one tone:</p>
+      <div class="actions">
+        <label class="muted">Program <select id="reqProgram"></select></label>
+        <button id="reqTone">Request tone</button>
+        <button id="importTone" disabled title="Enabled after a tone dump passes the layout check">Add to library</button>
+        <button id="redecode" title="Reset CZ-imported patches to the data originally read from the synth">Reset CZ edits</button>
+      </div>
+      <h3 style="margin-top:18px">Dump a whole bank into the library</h3>
+      <div class="actions">
+        <label class="muted">Bank <select id="bankSel">
+          <option value="preset">Presets 1–16</option>
+          <option value="internal">Internal 1–16</option>
+          <option value="cart">Cartridge 1–16</option>
+          <option value="all">All three banks</option></select></label>
+        <button id="bankDump">Dump bank</button>
+        <button id="bankCancel" disabled>Cancel</button>
+      </div>
+      <p class="status">Needs both ports connected. Dumps that fail the layout check (empty or corrupt
+        memory) are skipped, and a bank that doesn't answer is skipped after one timeout.</p>
+      <h3 style="margin-top:18px">Upload a bank to the synth (overwrites)</h3>
+      <div class="actions">
+        <label class="muted">From <select id="upSource"></select></label>
+        <label class="muted">To <select id="upTarget">
+          <option value="internal">Internal 1–16</option>
+          <option value="cart">Cartridge 1–16</option></select></label>
+        <button id="upGo">Upload bank</button>
+        <button id="upCancel" disabled>Cancel</button>
+      </div>
+      <p class="status">Groups named Preset, Internal or Cartridge keep their slot numbers (patch 5 goes to slot 5);
+        any other group fills slots 1, 2, 3… in order. Presets are ROM, so they can't be a target.
+        Uses the send options at the top (single-message, verify by reading back).</p>
+    </details>
+    <details class="card">
+      <summary>Test and monitor</summary>
+      <h3>Test</h3>
+      <div class="actions">
+        <label class="muted">Channel
+          <input id="testChannel" type="number" min="1" max="16" value="1" style="width:64px"></label>
+        <button id="testNote">Play test note (C4)</button>
+        <button id="allNotesOff">All notes off</button>
+      </div>
+      <h3 style="margin-top:18px">Monitor</h3>
+      <pre id="monitor" class="monitor" aria-live="off"></pre>
+      <div class="actions"><button id="clearMonitor">Clear monitor</button></div>
+      <div class="control" style="margin-top:14px">
+        <label><span>Last SysEx received (full hex)</span><output id="sysexInfo"></output></label>
+        <textarea id="lastSysex" readonly rows="4" placeholder="Nothing received yet."></textarea>
+      </div>
+      <div class="control">
+        <label><span>Decoded tone (128 bytes, low nibble first)</span><output id="toneInfo"></output></label>
+        <textarea id="toneHex" readonly rows="5" placeholder="No tone dump decoded yet."></textarea>
+      </div>
+    </details>
+    <p id="message" class="status" role="status">Ready.</p>
+  </main>
 </div>
-<input type="file" id="syxInput" accept=".syx" hidden>
-
+<footer>
+  CZ-101 Studio prototype · Sample data is illustrative, not a factory-patch collection.
+</footer>
 <script>
-const $=id=>document.getElementById(id);
-const T=window.__TAURI__, tinvoke=T?.core?.invoke, tdialog=T?.dialog, tevent=T?.event;
-const hex=b=>b.map(x=>x.toString(16).padStart(2,"0").toUpperCase()).join(" ");
-const say=t=>{$("message").textContent=t;};
-const logLines=[];
-function monitorLog(t) {
-  logLines.push(new Date().toLocaleTimeString()+"  "+t);
-  if(logLines.length>300) logLines.shift();
-  const m=$("monitor"); m.textContent=logLines.join("\n"); m.scrollTop=m.scrollHeight;
-}
+const $ = id => document.getElementById(id);
+const STORAGE = "cz101-studio-library-v1", LEGACY_STORAGE = "cz1-studio-library-v1"; // legacy key: read once for migration
+let selectedId = null, activeLine = 1, activeSection = "DCO";
 
-/* ===DX7-BEGIN=== */
-/* DX7-format SysEx (TX7, DX7). Verified against a real TX7 bank and single-voice dump:
-   header, checksum, names, packed layout, and byte-identical pack/unpack of all 32 voices.
-   Parameter MEANINGS still need checking against the synth's display. */
-const DX7_BANK_LEN=4104, DX7_VOICE_LEN=163;
-const dxChecksum=data=>(-(data.reduce((a,b)=>a+b,0)))&0x7F;
-const dxName=bytes=>bytes.map(c=>c>=32&&c<127?String.fromCharCode(c):"?").join("").trimEnd();
-function dxUnpack(v) {                              // 128 packed bytes -> 155-byte single-voice layout
-  const o=[];
-  for(let op=0;op<6;op++) {
-    const p=v.slice(op*17,op*17+17);
-    o.push(...p.slice(0,8),p[8],p[9],p[10],p[11]&3,(p[11]>>2)&3,p[12]&7,p[13]&3,(p[13]>>2)&7,p[14],p[15]&1,(p[15]>>1)&31,p[16],(p[12]>>3)&15);
-  }
-  o.push(...v.slice(102,110),v[110],v[111]&7,(v[111]>>3)&1,v[112],v[113],v[114],v[115],v[116]&1,(v[116]>>1)&7,(v[116]>>4)&7,v[117],...v.slice(118,128));
-  return o;
+const clamp = (v,min,max) => Math.max(min,Math.min(max,Number(v)||0));
+/* ===CZ-MODEL-BEGIN=== */
+/* ---------- CZ tone decoding ----------
+   Verified against real dumps: nibble order, line blocks, end steps, key follow, vibrato.
+   Unverified: octave bits, second-wave extra bits, detune note/octave byte. */
+const CZ_LS=["1","2","1+1'","1+2'"];
+const CZ_WAVES=["Sawtooth","Square","Pulse","Double sine","Saw pulse","Resonance I","Resonance II","Resonance III"];
+const CZ_MOD={0:"none",3:"noise",4:"ring"};
+const czLin=b=>{b&=127;return b===0?0:Math.min(99,Math.floor(99*b/127)+1);};
+const czRate={
+  DCA:b=>{b&=127;return b===0?0:Math.min(99,Math.floor(99*b/119)+1);},
+  DCW:b=>{b&=127;return b<=8?0:Math.min(99,Math.floor(99*(b-8)/119)+1);},
+  DCO:b=>{b&=127;return b===0?0:Math.min(99,Math.floor(99*b/127)+1);}
+};
+function czEnv(t,endAt,kind){
+  const lv=kind==="DCO"?b=>{b&=127;return b<=0x3F?b:Math.max(0,Math.min(99,b-4));}:czLin;
+  return {end:t[endAt]+1,steps:Array.from({length:8},(_,i)=>{
+    const r=t[endAt+1+2*i],l=t[endAt+2+2*i];
+    return {rate:czRate[kind](r),level:lv(l),falling:!!(r&128),sustain:!!(l&128)};
+  })};
 }
-function dxPack(u) {                                // 155 bytes -> 128 packed bytes
-  const v=[];
-  for(let op=0;op<6;op++) {
-    const q=u.slice(op*21,op*21+21);
-    v.push(...q.slice(0,8),q[8],q[9],q[10],q[11]|(q[12]<<2),q[13]|(q[20]<<3),q[14]|(q[15]<<2),q[16],q[17]|(q[18]<<1),q[19]);
-  }
-  v.push(...u.slice(126,134),u[134],u[135]|(u[136]<<3),u[137],u[138],u[139],u[140],u[141]|(u[142]<<1)|(u[143]<<4),u[144],...u.slice(145,155));
-  return v;
+function czWave(b1,b2,second) {
+  const code=second?(b1>>2)&7:b1>>5, base={0:1,1:2,2:3,4:4,5:5}[code];
+  if(base) return base;
+  const extra=second?0:(b2>>6)&3;
+  return code===6&&extra>=1?5+extra:null;     // null = could not decode
 }
-function parseDx7(b) {
-  if(b[0]!==0xF0||b[b.length-1]!==0xF7) return {kind:"unknown",note:"not a framed SysEx message"};
-  if(b[1]!==0x43) return {kind:"unknown",note:"not a Yamaha message (ID "+hex([b[1]])+")"};
-  const channel=(b[2]&0x0F)+1, fmt=b[3];
-  if(fmt===0x09&&b.length===DX7_BANK_LEN&&b[4]===0x20&&b[5]===0x00) {
-    const data=b.slice(6,6+4096);
-    return {kind:"32-voice bank",channel,checksumOk:dxChecksum(data)===b[6+4096],raws:Array.from({length:32},(_,i)=>data.slice(i*128,(i+1)*128))};
-  }
-  if(fmt===0x00&&b.length===DX7_VOICE_LEN&&b[4]===0x01&&b[5]===0x1B) {
-    const data=b.slice(6,6+155);
-    return {kind:"single voice",channel,checksumOk:dxChecksum(data)===b[6+155],raws:[dxPack(data)]};
-  }
-  return {kind:"unknown",channel,note:"format "+hex([fmt])+", "+b.length+" bytes"};
-}
-function analyzeDx7(b) {
-  const p=parseDx7(b);
-  return p.raws?{...p,voices:p.raws.map(r=>dxName(r.slice(118,128)))}:p;
-}
-const buildBankMessage=(raws,ch=0)=>{ const d=raws.flat(); return [0xF0,0x43,ch,0x09,0x20,0x00,...d,dxChecksum(d),0xF7]; };
-const buildVoiceMessage=(raw,ch=0)=>{ const u=dxUnpack(raw); return [0xF0,0x43,ch,0x00,0x01,0x1B,...u,dxChecksum(u),0xF7]; };
-const NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const LFO_WAVES=["Triangle","Saw down","Saw up","Square","Sine","Sample & hold"], CURVES=["-LIN","-EXP","+EXP","+LIN"];
-function describeVoice(raw) {                       // display-only view; raw bytes stay the source of truth
-  const u=dxUnpack(raw);
-  const ops=Array.from({length:6},(_,i)=>{ const o=i*21; return {
-    n:6-i, rates:u.slice(o,o+4), levels:u.slice(o+4,o+8), bp:u[o+8], ld:u[o+9], rd:u[o+10], lc:u[o+11], rc:u[o+12],
-    rs:u[o+13], ams:u[o+14], kvs:u[o+15], ol:u[o+16], fixed:u[o+17]===1, coarse:u[o+18], fine:u[o+19], detune:u[o+20]}; });
-  return {name:dxName(u.slice(145,155)), algorithm:(u[134]&31)+1, feedback:u[135]&7, oscSync:u[136]===1,
-    lfo:{speed:u[137],delay:u[138],pmd:u[139],amd:u[140],sync:u[141]===1,wave:u[142],pms:u[143]},
-    transpose:u[144], pitchEg:{rates:u.slice(126,130),levels:u.slice(130,134)}, ops};
-}
-const transposeName=n=>NOTE_NAMES[n%12]+(1+Math.floor(n/12));
-function splitSysex(bytes) {                       // every F0..F7 message in a byte stream
-  const out=[]; let cur=null;
-  for(const b of bytes) {
-    if(b===0xF0) cur=[b]; else if(cur) { cur.push(b); if(b===0xF7) { out.push(cur); cur=null; } }
-  }
-  return out;
-}
-function makeAssembler(onMessage) {                // rebuilds SysEx that arrives in chunks
-  let buf=null;
-  return bytes=>{
-    const data=bytes.filter(b=>b<0xF8);            // real-time bytes (e.g. Active Sensing) can appear anywhere
-    if(!data.length) return;
-    if(data[0]===0xF0) buf=[];
-    if(!buf) return;
-    buf.push(...data);
-    if(data[data.length-1]===0xF7) { const m=buf; buf=null; onMessage(m); }
+function parseTone(t) {
+  const lines=[0,1].map(k=>{
+    const b=14+57*k;
+    return {
+      wave1:czWave(t[b],t[b+1],false),
+      wave2:(t[b]&2)?czWave(t[b],t[b+1],true):null,
+      modulation:CZ_MOD[(t[b+1]>>3)&7]??"unknown ("+((t[b+1]>>3)&7)+")",
+      dcaKeyFollow:t[b+2], dcwKeyFollow:t[b+4],
+      DCA:czEnv(t,b+6,"DCA"), DCW:czEnv(t,b+23,"DCW"), DCO:czEnv(t,b+40,"DCO")
+    };
+  });
+  // Vibrato groups: first byte of each group IS the value (verified on 16 presets);
+  // the other two bytes are derived from it, so they are not needed for decoding.
+  const fineOf=x=>x<=0x0F?x:(x&0x0F)===0?x-(x>>4)+1:x-(x>>4);   // 0x20 is a spec gap -> approx 31
+  return {
+    lineSelect:CZ_LS[t[0]&3], octaveBits:(t[0]>>2)&3,
+    detune:{negative:t[1]===1,fine:fineOf(t[2]),semitones:t[3],octave:Math.floor(t[3]/12),note:t[3]%12},
+    vibrato:{waveByte:t[4],wave:{0x08:1,0x04:2,0x20:3,0x02:4}[t[4]]??null,delay:t[5],rate:t[8],depth:t[11]},
+    lines
   };
 }
-/* Bits the packed layout does not use. A synth may clear them, so a read-back can differ only there. */
-const DX_MASKS=(()=>{ const m=new Array(128).fill(0x7F);
-  for(let op=0;op<6;op++) { m[op*17+11]=0x0F; m[op*17+13]=0x1F; m[op*17+15]=0x3F; }
-  m[110]=0x1F; m[111]=0x0F; return m; })();
-const dxNormalize=raw=>raw.map((b,i)=>b&DX_MASKS[i]);
-function compareBanks(sent,got) {
-  const diffs=[];
-  sent.forEach((s,i)=>{
-    const g=got[i], off=[]; s.forEach((b,k)=>{ if(b!==g[k]) off.push(k); });
-    if(off.length) { const sn=dxNormalize(s), gn=dxNormalize(g);
-      diffs.push({slot:i+1,bytes:off.length,offsets:off.slice(0,6),unusedBitsOnly:sn.every((b,k)=>b===gn[k])}); }
+/* ---------- CZ tone encoding ----------
+   encodeTone(model, raw): starts from the ORIGINAL bytes and rewrites only the fields
+   that differ from parseTone(raw), so an unedited patch re-encodes byte-for-byte. */
+const CZ_KFA=[0x00,0x08,0x11,0x1A,0x24,0x2F,0x3A,0x45,0x52,0x5F];
+const CZ_KFW=[0x00,0x1F,0x2C,0x39,0x46,0x53,0x60,0x6E,0x92,0xFF];
+const CZ_VIB={delay:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,67,71,75,79,83,87,91,95,99,103,107,111,115,119,123,127,135,143,151,159,167,175,183,191,199,207,215,223,231,239,247,255,271,287,303,319,335,351,367,383,399,415,431,447,463,479,495,511,543,575,607,639],rate:[32,64,96,128,160,192,224,256,288,320,352,384,416,448,480,512,544,576,608,640,672,704,736,768,800,832,864,896,928,960,992,1024,1120,1184,1248,1312,1376,1440,1504,1568,1632,1696,1760,1824,1888,1952,2016,2080,2272,2400,2528,2656,2784,2912,3040,3168,3296,3424,3552,3680,3808,3936,4064,4192,4576,4832,5088,5344,5600,5856,6112,6368,6624,6880,7136,7392,7648,7904,8160,8416,9184,9696,10208,10720,11232,11744,12256,12768,13280,13792,14304,14816,15328,15840,16352,16864,18400,19424,20448,21472],depth:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,71,75,79,83,87,91,95,99,103,107,111,115,119,123,127,131,143,151,159,167,175,183,191,199,207,215,223,231,239,247,255,263,287,303,319,335,351,367,383,399,415,431,447,463,479,495,511,527,575,607,639,768]};   // 16-bit values in spec order, indexed by 0..99
+const CZ_WCODE=[0,0,1,2,4,5,6,6,6], CZ_WEXTRA=[0,0,0,0,0,0,1,2,3], CZ_MODBITS={none:0,noise:3,ring:4};
+const czFineByte=f=>f<=15?f:f+(f<=30?1:f<=45?2:3);
+const czDecL=(k,b)=>k==="DCO"?(b<=0x3F?b:Math.max(0,Math.min(99,b-4))):czLin(b);
+function czByte(kind,isLevel,v) {
+  v=Math.max(0,Math.min(99,Math.round(v)||0));
+  const dec=isLevel?b=>czDecL(kind,b):b=>czRate[kind](b);
+  const f=isLevel?(kind==="DCO"?(v<=63?v:v+4):Math.floor(127*v/99))
+    :(kind==="DCA"?Math.floor(119*v/99):kind==="DCW"?Math.floor(119*v/99)+8:Math.floor(127*v/99));
+  if(f>=0&&f<=127&&dec(f)===v) return f;
+  for(let b=0;b<=127;b++) if(dec(b)===v) return b;
+  return f&127;
+}
+function czEncEnv(t,e,kind,m,b) {
+  t[e]=Math.max(1,Math.min(8,m.end))-1;
+  let prev=0, prevB=0;
+  for(let s=0;s<8;s++) {
+    const ms=m.steps[s], bs=b.steps[s], ri=e+1+2*s, li=ri+1;
+    let rb=t[ri]&0x7F, lb=t[li]&0x7F, fall=!!(t[ri]&0x80);
+    const lvC=ms.level!==bs.level;
+    if(ms.rate!==bs.rate) rb=czByte(kind,false,ms.rate);
+    if(lvC) lb=czByte(kind,true,ms.level);
+    if(s<m.end&&(lvC||prev!==prevB||m.end!==b.end)) fall=ms.level<=prev;
+    t[ri]=rb|(fall?0x80:0); t[li]=lb|(ms.sustain?0x80:0);
+    prev=ms.level; prevB=bs.level;
+  }
+}
+function encodeTone(m,raw) {
+  const base=parseTone(raw), t=[...raw], ne=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
+  if(m.lineSelect!==base.lineSelect||m.octaveBits!==base.octaveBits)
+    t[0]=(t[0]&0xF0)|((m.octaveBits&3)<<2)|Math.max(0,CZ_LS.indexOf(m.lineSelect));
+  if(ne(m.detune,base.detune)) {
+    const d=m.detune;
+    t[1]=d.negative?1:0; t[2]=czFineByte(Math.max(0,Math.min(60,d.fine)));
+    t[3]=Math.max(0,Math.min(47,d.octave*12+d.note));
+  }
+  const v=m.vibrato, bv=base.vibrato;
+  if(v.wave&&v.wave!==bv.wave) t[4]={1:0x08,2:0x04,3:0x20,4:0x02}[v.wave];
+  [["delay",5],["rate",8],["depth",11]].forEach(([k,o])=>{
+    if(v[k]!==bv[k]) { const n=Math.max(0,Math.min(99,v[k])), w=CZ_VIB[k][n]; t[o]=n; t[o+1]=w&255; t[o+2]=w>>8; }
   });
-  return {exact:diffs.length===0, same:diffs.every(d=>d.unusedBitsOnly), diffs};
-}
-/* ===DX7-END=== */
-
-/* ===LIB-BEGIN=== */
-let library={voices:[]}, selectedId=null;
-const uid=()=>crypto.randomUUID();
-const groupNames=()=>[...new Set(library.voices.map(v=>v.bank))];
-const groupVoices=g=>library.voices.filter(v=>v.bank===g);
-const sameRaws=(a,b)=>a.length===b.length&&a.every((v,i)=>JSON.stringify(v.raw)===JSON.stringify(b[i].raw));
-function addGroup(bank,raws) {                      // returns {status, bank, count}
-  const existing=groupVoices(bank);
-  if(existing.length&&sameRaws(existing,raws.map(raw=>({raw})))) return {status:"duplicate",bank,count:0};
-  let name=bank,n=2; while(groupNames().includes(name)) name=bank+" ("+n++ +")";
-  raws.forEach(raw=>library.voices.push({id:uid(),bank:name,raw:[...raw]}));
-  return {status:"added",bank:name,count:raws.length};
-}
-function importDump(bytes,label) {                  // every voice in every message of a byte stream
-  const out=[]; let msgs=splitSysex(bytes);
-  msgs.forEach((m,i)=>{
-    const p=parseDx7(m);
-    if(p.raws) out.push(addGroup(msgs.length>1?label+" #"+(i+1):label,p.raws));
-  });
-  return out;
-}
-/* ===LIB-END=== */
-
-let lastDump=null, lastSource="", replyTimer=null;
-function showDump(bytes,source) {
-  lastSource=(source||"capture").replace(/^(Opened|Received from the synth)\s*/,"")||("TX7 capture "+new Date().toISOString().slice(0,16).replace("T"," ")); lastDump=bytes; $("saveSyx").disabled=false; $("addLib").disabled=false;
-  const msgs=splitSysex(bytes), host=$("analysis"); host.innerHTML="";
-  if(!msgs.length) { host.textContent="No SysEx messages found ("+bytes.length+" bytes)."; return; }
-  msgs.forEach((m,i)=>{
-    const a=analyzeDx7(m), box=document.createElement("div"); box.className="msg";
-    const head=document.createElement("div");
-    head.textContent=(msgs.length>1?"Message "+(i+1)+" of "+msgs.length+": ":"")+a.kind+" · "+m.length+" bytes"+(a.channel?" · channel "+a.channel:"");
-    if(a.checksumOk!==undefined) {
-      const cs=document.createElement("span"); cs.className=a.checksumOk?"ok":"bad";
-      cs.textContent="  checksum "+(a.checksumOk?"OK":"BAD"); head.appendChild(cs);
+  [0,1].forEach(k=>{
+    const b=14+57*k, L=m.lines[k], B=base.lines[k];
+    if(L.wave1!==B.wave1||L.wave2!==B.wave2||(k===0&&L.modulation!==B.modulation)) {
+      const mb=k===0?(CZ_MODBITS[L.modulation]??0):0;
+      t[b]=(CZ_WCODE[L.wave1]<<5)|(L.wave2?(CZ_WCODE[L.wave2]<<2)|2:0);
+      t[b+1]=(CZ_WEXTRA[L.wave1]<<6)|(mb<<3);
     }
-    box.appendChild(head);
-    if(a.note) { const n=document.createElement("div"); n.className="muted"; n.textContent=a.note; box.appendChild(n); }
-    if(a.voices) {
-      const g=document.createElement("div"); g.className="voices";
-      a.voices.forEach((v,k)=>{ const s=document.createElement("span"); s.textContent=String(k+1).padStart(2,"0")+"  "+v; g.appendChild(s); });
-      box.appendChild(g);
-    }
-    host.appendChild(box);
+    if(L.dcaKeyFollow!==B.dcaKeyFollow) { const x=Math.max(0,Math.min(9,L.dcaKeyFollow)); t[b+2]=x; t[b+3]=CZ_KFA[x]; }
+    if(L.dcwKeyFollow!==B.dcwKeyFollow) { const x=Math.max(0,Math.min(9,L.dcwKeyFollow)); t[b+4]=x; t[b+5]=CZ_KFW[x]; }
+    [["DCA",6],["DCW",23],["DCO",40]].forEach(([kind,off])=>{
+      if(ne(L[kind],B[kind])) czEncEnv(t,b+off,kind,L[kind],B[kind]);
+    });
   });
-  say((source||"Loaded")+": "+bytes.length+" bytes, "+msgs.length+" message(s).");
-}
-
-/* ---------- MIDI ---------- */
-const midiNames={out:null,in:null};
-function updateStatus() {
-  $("midiStatus").textContent=tinvoke?"MIDI out: "+(midiNames.out||"—")+" · in: "+(midiNames.in||"—"):"MIDI unavailable (not running in Tauri)";
-}
-async function call(cmd,args) {
-  if(!tinvoke) { say("MIDI needs the Tauri app (not a plain browser)."); return null; }
-  try { return await tinvoke(cmd,args); }
-  catch(err) { say("Error: "+err); monitorLog("ERROR "+err); return null; }
-}
-function fillSelect(sel,ports) {
-  sel.innerHTML="";
-  if(!ports||!ports.length) { const o=document.createElement("option"); o.value=""; o.textContent="No ports found"; sel.appendChild(o); return; }
-  ports.forEach(p=>{ const o=document.createElement("option"); o.value=p.index; o.textContent=p.name; sel.appendChild(o); });
-}
-async function refreshPorts() {
-  fillSelect($("outSelect"),await call("midi_list_ports"));
-  fillSelect($("inSelect"),await call("midi_list_inputs"));
-}
-const pickPort=sel=>sel.value===""?null:{index:Number(sel.value),name:sel.options[sel.selectedIndex].textContent};
-$("midiRefresh").onclick=async()=>{ await refreshPorts(); say("Port list refreshed."); };
-$("outConnect").onclick=async()=>{
-  const p=pickPort($("outSelect")); if(!p) return say("No output port selected.");
-  const r=await call("midi_connect_output",{index:p.index}); if(r){ midiNames.out=p.name; updateStatus(); say(r); }
-};
-$("inConnect").onclick=async()=>{
-  const p=pickPort($("inSelect")); if(!p) return say("No input port selected.");
-  const r=await call("midi_connect_input",{index:p.index}); if(r){ midiNames.in=p.name; uiEvents=0; updateStatus(); say(r); }
-};
-$("midiDisconnect").onclick=async()=>{
-  await call("midi_disconnect_output"); await call("midi_disconnect_input");
-  midiNames.out=midiNames.in=null; updateStatus(); say("MIDI disconnected.");
-};
-
-const assemble=makeAssembler(msg=>{
-  clearTimeout(replyTimer);
-  monitorLog("SysEx complete: "+msg.length+" bytes");
-  showDump(msg,"Received from the synth");
-  checkVerify(msg);
-});
-/* ===RX-BEGIN=== */
-let lastRx=0;
-const rxAlive=(now,last)=>last>0&&now-last<1500;
-setInterval(()=>$("rxDot").classList.toggle("on",rxAlive(Date.now(),lastRx)),400);
-/* ===RX-END=== */
-/* ===DIAG-BEGIN=== */
-let uiEvents=0;
-function diagText(s,ui) {                           // s = counters from the Rust input callback, ui = events the page has received
-  let t="Input diagnostics: Rust received "+s.messages+" message(s) ("+s.bytes+" bytes, "+s.sysex+" SysEx); the page received "+ui+" event(s)";
-  if(s.emit_errors) t+="; "+s.emit_errors+" could not be delivered to the page";
-  t+=".";
-  if(s.messages===0) t+=" Nothing has arrived from the connected input yet.";
-  else if(ui===0) t+=" Data reaches Rust but not the page.";
   return t;
 }
-async function pollDiag() {
-  if(!tinvoke||!midiNames.in) { $("diag").textContent=""; return; }
-  try { $("diag").textContent=diagText(await tinvoke("midi_input_stats"),uiEvents); }
-  catch(err) { $("diag").textContent="Input diagnostics unavailable: restart the app so the Rust side is rebuilt."; }
+
+/* ---------- patches ---------- */
+const INIT_RAW="02001C000800000000200000010000000211022C03627FABF7DE57C2003C003C003C003C0003587FC07BB4C2A7004400440044004400017F21D70040004000400040004000400000000211022C03627FABF7DE57C2003C003C003C003C0003587FC07BB4C2A7004400440044004400017F21D700400040004000400040004000".match(/../g).map(h=>parseInt(h,16));
+function czPatch(name,category,raw) {
+  return {id:crypto.randomUUID(),name,category,notes:"",cz:{raw:[...raw],decoded:parseTone(raw),v:3}};
 }
-setInterval(pollDiag,1000);
-/* ===DIAG-END===  */
-if(tevent?.listen) tevent.listen("midi-message",e=>{
-  const bytes=e.payload.bytes; if(!bytes||!bytes.length) return;
-  lastRx=Date.now(); uiEvents++;
-  if(!(bytes.length===1&&bytes[0]>=0xF8)) monitorLog(bytes[0]===0xF0||bytes[0]<0x80?"SysEx data  "+bytes.length+" bytes":hex(bytes.slice(0,8)));
-  assemble(bytes);
-});
-
-async function request(format,label) {
-  if(!midiNames.out||!midiNames.in) return say("Connect both the MIDI output and input first.");
-  const ch=Math.max(1,Math.min(16,Number($("devChannel").value)||1))-1;
-  const bytes=[0xF0,0x43,0x20|ch,format,0xF7];
-  const r=await call("midi_send_message",{bytes}); if(!r) return;
-  monitorLog("→ requested "+label+": "+hex(bytes));
-  say("Requested "+label+"…");
-  clearTimeout(replyTimer);
-  replyTimer=setTimeout(()=>say("No reply to the "+label+" request. Check the input cable, SYS INFO = available, memory protect, and the channel."),6000);
+const toneToPatch=(t,label)=>czPatch(label||"CZ import","Imported",t);
+function ensureModel(p) {
+  if(p&&p.cz&&Array.isArray(p.cz.raw)&&p.cz.raw.length===128&&(!p.cz.decoded||p.cz.v!==3)) {
+    p.cz.decoded=parseTone(p.cz.raw); p.cz.v=3; delete p.lines; delete p.envelopes;
+  }
+  return p;
 }
-$("reqBank").onclick=()=>request(0x09,"32-voice bank");
-$("reqVoice").onclick=()=>request(0x00,"single voice");
-/* ===TEST-BEGIN=== */
-const devChannel0=()=>Math.max(1,Math.min(16,Number($("devChannel").value)||1))-1;
-$("testNote").onclick=async()=>{
-  if(!midiNames.out) return say("Connect the MIDI output first.");
-  const ch=devChannel0();
-  if(!await call("midi_send_message",{bytes:[0x90|ch,60,100]})) return;
-  monitorLog("→ note on, channel "+(ch+1)+", note 60");
-  say("Playing C4 on channel "+(ch+1)+". If you hear nothing: switch position, cables, the synth's receive channel.");
-  setTimeout(()=>call("midi_send_message",{bytes:[0x80|ch,60,0]}),500);
-};
-$("allNotesOff").onclick=async()=>{
-  if(!midiNames.out) return say("Connect the MIDI output first.");
-  const ch=devChannel0();
-  if(await call("midi_send_message",{bytes:[0xB0|ch,123,0]})) { monitorLog("→ all notes off, channel "+(ch+1)); say("All notes off sent."); }
-};
-/* ===TEST-END=== */
+function czParseDump(buf) {
+  if(!(buf.length===263&&buf[0]===0xF0&&buf[1]===0x44&&buf[2]===0&&buf[3]===0&&(buf[4]&0xF0)===0x70&&buf[5]===0x30&&buf[262]===0xF7))
+    return {error:"not a CZ tone dump ("+buf.length+" bytes)"};
+  const pl=buf.slice(6,262);
+  if(pl.some(b=>b>0x0F)) return {error:"payload is not nibble data"};
+  const t=Array.from({length:128},(_,i)=>pl[2*i]|(pl[2*i+1]<<4));
+  const ok=t[0]<=0x0F&&t[1]<=1&&t[3]<=0x2F&&[8,4,0x20,2].includes(t[4])&&[20,37,54,77,94,111].every(i=>t[i]<=7);
+  return ok?{tone:t}:{error:"layout check failed (memory empty or corrupt)"};
+}
+/* Finds every CZ tone in a .syx byte stream. Understands the synth's dump form
+   (F0 44 00 00 7n 30 + 256 nibbles) and the send form (F0 44 00 00 7n 20 pp + 256 nibbles),
+   including streams where the first part has no F7. */
+function czParseSyx(b) {
+  const out=[];
+  for(let i=0;i+6<b.length;i++) {
+    if(!(b[i]===0xF0&&b[i+1]===0x44&&b[i+2]===0&&b[i+3]===0&&(b[i+4]&0xF0)===0x70)) continue;
+    const fn=b[i+5]; let start, program=null;
+    if(fn===0x30) start=i+6; else if(fn===0x20) { program=b[i+6]; start=i+7; } else continue;
+    if(start>=b.length||b[start]===0xF7) continue;          // lone ready/ack reply, no data
+    const pl=b.slice(start,start+256);
+    if(pl.length!==256||pl.some(x=>x>0x0F)) { out.push({error:"incomplete or non-nibble data",program}); continue; }
+    const t=Array.from({length:128},(_,k)=>pl[2*k]|(pl[2*k+1]<<4));
+    const ok=t[0]<=0x0F&&t[1]<=1&&t[3]<=0x2F&&[8,4,0x20,2].includes(t[4])&&[20,37,54,77,94,111].every(x=>t[x]<=7);
+    out.push(ok?{tone:t,program}:{error:"layout check failed",program});
+    i=start+256-1;
+  }
+  return out;
+}
+/* ===CZ-MODEL-END=== */
 
+const samples = [czPatch("Init","User",INIT_RAW)];
+let patches = load();
+function load() {
+  try {
+    const saved = localStorage.getItem(STORAGE) ?? localStorage.getItem(LEGACY_STORAGE);
 
-/* ---------- library UI ---------- */
-let groupOpen=(()=>{try{return JSON.parse(localStorage.getItem("fm-ui-groups")||"{}");}catch{return {};}})(), lastSelected=null;
-const saveGroups=()=>{try{localStorage.setItem("fm-ui-groups",JSON.stringify(groupOpen));}catch{}};
-let saveTimer=null;
-function persistLibrary() {
-  if(!tinvoke||!libReady) return;
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    try { await tinvoke("library_save",{json:JSON.stringify({format:"fm-studio-library",version:1,voices:library.voices})}); }
-    catch(err) { say("Auto-save failed: "+err); }
+    if (saved !== null) {
+      const data = JSON.parse(saved);
+      if (Array.isArray(data)) return data;
+    }
+  } catch (err) {
+    console.error("Could not load patch library:", err);
+  }
+
+  return samples;
+}
+patches.forEach(ensureModel);
+let diskReady=false, diskTimer=null;
+function persist() {
+  localStorage.setItem(STORAGE,JSON.stringify(patches));
+  scheduleDiskSave();
+}
+function scheduleDiskSave() {
+  if(!diskReady||!tinvoke) return;
+  clearTimeout(diskTimer);
+  diskTimer=setTimeout(async()=>{
+    try { await tinvoke("library_save",{json:JSON.stringify({format:"cz101-studio-library",version:1,patches})}); }
+    catch(err) { say("Auto-save to disk failed: "+err); }
   },400);
 }
-let libReady=false;
-const currentVoice=()=>library.voices.find(v=>v.id===selectedId);
-function renderLibrary() {
-  const q=$("search").value.toLowerCase(), host=$("voiceList"), sel=currentVoice();
+function current() { return patches.find(p=>p.id===selectedId); }
+function say(s) { $("message").textContent=s; }
+function choose(id) { selectedId=id; render(); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+/* ===GROUPS-BEGIN=== */
+const BANK_RE=/^CZ (Preset|Internal|Cartridge) (\d+)/;
+const GROUP_ORDER=["Preset","Internal","Cartridge"];
+const groupOf=p=>{const m=BANK_RE.exec(p.name);return m?m[1]:(p.category||"Other");};
+const slotOf=p=>{const m=BANK_RE.exec(p.name);return m?+m[2]:null;};
+let groupOpen=(()=>{try{return JSON.parse(localStorage.getItem("cz101-ui-groups")||"{}");}catch{return {};}})(), lastSelected=null;
+const saveGroups=()=>{try{localStorage.setItem("cz101-ui-groups",JSON.stringify(groupOpen));}catch{}};
+function renderList() {
+  const q=$("search").value.toLowerCase(), host=$("patchList"), sel=current();
   host.innerHTML="";
-  if(selectedId!==lastSelected) { lastSelected=selectedId; if(sel) { groupOpen[sel.bank]=true; saveGroups(); } }
-  groupNames().forEach(g=>{
-    const items=groupVoices(g);
-    const shown=items.map((v,i)=>({v,i,name:dxName(v.raw.slice(118,128))})).filter(x=>(x.name+" "+g).toLowerCase().includes(q));
-    if(!shown.length) return;
-    const d=document.createElement("details"); d.className="group"; d.open=q?true:(groupOpen[g]??false);
+  if(selectedId!==lastSelected) {           // a newly selected patch opens its group
+    lastSelected=selectedId;
+    if(sel) { groupOpen[groupOf(sel)]=true; saveGroups(); }
+  }
+  const groups=new Map();
+  patches.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q)).forEach(p=>{
+    const g=groupOf(p); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(p);
+  });
+  const names=[...GROUP_ORDER.filter(g=>groups.has(g)),...[...groups.keys()].filter(g=>!GROUP_ORDER.includes(g))];
+  names.forEach(g=>{
+    const items=groups.get(g);
+    if(GROUP_ORDER.includes(g)) items.sort((a,b)=>(slotOf(a)??99)-(slotOf(b)??99));
+    const d=document.createElement("details"); d.className="group";
+    d.open=q?true:(groupOpen[g]??!GROUP_ORDER.includes(g));
     const sm=document.createElement("summary"); sm.textContent=g+" ("+items.length+")"; d.appendChild(sm);
-    shown.forEach(({v,i,name})=>{
-      const b=document.createElement("button"); b.className="voice"+(v.id===selectedId?" selected":"");
-      b.textContent=String(i+1).padStart(2,"0")+"  "+name; b.onclick=()=>{ selectedId=v.id; renderLibrary(); renderVoice(); };
+    items.forEach(p=>{
+      const b=document.createElement("button");
+      b.className="patch"+(p.id===selectedId?" selected":"");
+      b.innerHTML="<span>"+escapeHtml(p.name)+"</span><small>"+escapeHtml(p.category)+"</small>";
+      b.onclick=()=>choose(p.id);
       d.appendChild(b);
     });
     d.ontoggle=()=>{ if(!q) { groupOpen[g]=d.open; saveGroups(); } };
     host.appendChild(d);
   });
-  $("libInfo").textContent=library.voices.length?library.voices.length+" voice(s) in "+groupNames().length+" group(s). Auto-saved.":"The library is empty. Request a bank or open a .syx file, then press Add to library.";
+  refreshUpSource();
 }
-const cd=(x,max)=>x>max?max+"*":String(x);
-function renderVoice() {
-  const v=currentVoice(), host=$("voiceDetail"); host.innerHTML="";
-  if(!v) { $("voiceTitle").textContent="Voice"; host.innerHTML='<span class="muted">Select a voice in the library.</span>'; return; }
-  const d=describeVoice(v.raw), slot=groupVoices(v.bank).indexOf(v)+1;
-  $("voiceTitle").textContent=d.name+"  ·  "+v.bank+" #"+slot;
-  const kv=document.createElement("div"); kv.className="kv";
-  const item=(k,val)=>{ const s=document.createElement("span"); const b=document.createElement("b"); b.textContent=k+" "; s.append(b,String(val)); kv.appendChild(s); };
-  item("Algorithm",d.algorithm); item("Feedback",d.feedback); item("Osc key sync",d.oscSync?"on":"off");
-  item("Transpose",transposeName(Math.min(d.transpose,48))+" ("+d.transpose+")");
-  item("LFO wave",LFO_WAVES[d.lfo.wave]??d.lfo.wave); item("LFO speed",cd(d.lfo.speed,99)); item("LFO delay",cd(d.lfo.delay,99));
-  item("LFO PMD",cd(d.lfo.pmd,99)); item("LFO AMD",cd(d.lfo.amd,99)); item("LFO sync",d.lfo.sync?"on":"off"); item("LFO PMS",d.lfo.pms);
-  item("Pitch EG rates",d.pitchEg.rates.map(x=>cd(x,99)).join(" ")); item("Pitch EG levels",d.pitchEg.levels.map(x=>cd(x,99)).join(" "));
-  host.appendChild(kv);
-  const t=document.createElement("table"); t.className="params";
-  const cols=["OP","R1","R2","R3","R4","L1","L2","L3","L4","Out","Mode","Coarse","Fine","Det","Vel","AMS","RS","BP","LD","RD","LC","RC"];
-  const hr=t.insertRow(); cols.forEach(c=>{ const th=document.createElement("th"); th.textContent=c; hr.appendChild(th); });
-  d.ops.forEach(o=>{
-    const r=t.insertRow();
-    [o.n,...o.rates.map(x=>cd(x,99)),...o.levels.map(x=>cd(x,99)),cd(o.ol,99),o.fixed?"fixed":"ratio",o.coarse,o.fine,o.detune-7,o.kvs,o.ams,o.rs,
-      cd(o.bp,99),cd(o.ld,99),cd(o.rd,99),CURVES[o.lc],CURVES[o.rc]].forEach(x=>{ r.insertCell().textContent=x; });
-  });
-  host.appendChild(t);
-  const note=document.createElement("p"); note.className="status";
-  note.textContent="Read-only view decoded from the voice's raw bytes (* = above the usual 0-99 range). Operators are listed 1 to 6 from the top row of the dump; compare with the synth's display.";
-  host.appendChild(note);
+/* ===GROUPS-END=== */
+
+/* ---------- editor ---------- */
+const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
+function ctl(label,node){const w=mk("div",{className:"control"});w.append(mk("label",{textContent:label}),node);return w;}
+function sel(opts,value,onch){
+  const s=mk("select");
+  opts.forEach(([v,t])=>s.appendChild(mk("option",{value:v,textContent:t})));
+  s.value=String(value);s.onchange=()=>onch(s.value);return s;
 }
-$("search").oninput=renderLibrary;
-$("addLib").onclick=()=>{
-  if(!lastDump) return;
-  const base=(lastSource||"capture").replace(/\.syx$/i,"");
-  const res=importDump(lastDump,base), added=res.filter(r=>r.status==="added");
-  if(!res.length) return say("No DX7 voices found in that dump.");
-  if(added.length) { selectedId=groupVoices(added[0].bank)[0].id; persistLibrary(); }
-  renderLibrary(); renderVoice();
-  say(res.map(r=>r.status==="added"?"Added "+r.count+" voice(s) to '"+r.bank+"'":"'"+r.bank+"' is already in the library").join("; ")+".");
-};
-$("exportVoice").onclick=()=>{ const v=currentVoice(); if(v) saveBytes(buildVoiceMessage(v.raw),dxName(v.raw.slice(118,128)).replace(/[^a-z0-9_-]/gi,"_")+".syx"); else say("Select a voice first."); };
-$("exportBank").onclick=()=>{
-  const v=currentVoice(); if(!v) return say("Select a voice first.");
-  const g=groupVoices(v.bank); if(g.length!==32) return say("Bank export needs exactly 32 voices; '"+v.bank+"' has "+g.length+".");
-  saveBytes(buildBankMessage(g.map(x=>x.raw)),v.bank.replace(/[^a-z0-9_-]/gi,"_")+".syx");
-};
-$("deleteGroup").onclick=async()=>{
-  const v=currentVoice(); if(!v) return say("Select a voice first.");
-  const ok=tdialog?.ask?await tdialog.ask("Delete the group '"+v.bank+"' ("+groupVoices(v.bank).length+" voices) from the library?",{title:"FM Studio"}):confirm("Delete the group '"+v.bank+"'?");
-  if(!ok) return;
-  library.voices=library.voices.filter(x=>x.bank!==v.bank); selectedId=library.voices[0]?.id??null;
-  persistLibrary(); renderLibrary(); renderVoice(); say("Deleted '"+v.bank+"'.");
-};
-async function libraryInit() {
-  if(!tinvoke) { libReady=false; return; }
-  try {
-    const r=await tinvoke("library_load");
-    if(r.json!==null) {
-      const data=JSON.parse(r.json);
-      if(!Array.isArray(data.voices)) throw Error("unrecognised library file");
-      library.voices=data.voices.filter(v=>v&&Array.isArray(v.raw)&&v.raw.length===128&&typeof v.bank==="string"&&v.id);
-      selectedId=library.voices[0]?.id??null; renderLibrary(); renderVoice();
-      say("Library loaded from "+r.path+" ("+library.voices.length+" voices).");
+function num(value,min,max,onch){
+  const i=mk("input",{type:"number",min,max,value});
+  i.onchange=()=>{const v=clamp(i.value,min,max);i.value=v;onch(v);};return i;
+}
+const WAVE_OPTS=CZ_WAVES.map((n,i)=>[i+1,(i+1)+" · "+n]);
+function renderGlobal(p) {
+  const d=p.cz.decoded, host=$("globalControls"), dt=d.detune, v=d.vibrato, save=()=>persist();
+  const semis=()=>{dt.semitones=dt.octave*12+dt.note;save();};
+  host.append(
+    ctl("Line select",sel(CZ_LS.map(x=>[x,x]),d.lineSelect,x=>{d.lineSelect=x;save();render();})),
+    ctl("Octave range",sel([[0,"0"],[1,"+1"],[2,"−1"]],d.octaveBits,x=>{d.octaveBits=+x;save();})),
+    ctl("Detune direction",sel([[0,"+"],[1,"−"]],dt.negative?1:0,x=>{dt.negative=x==="1";save();})),
+    ctl("Detune octaves (0–3)",num(dt.octave,0,3,x=>{dt.octave=x;semis();})),
+    ctl("Detune semitones (0–11)",num(dt.note,0,11,x=>{dt.note=x;semis();})),
+    ctl("Detune fine (0–60)",num(dt.fine,0,60,x=>{dt.fine=x;save();})),
+    ctl("Vibrato wave",sel([[1,"1"],[2,"2"],[3,"3"],[4,"4"]],v.wave||1,x=>{v.wave=+x;save();})),
+    ctl("Vibrato delay (0–99)",num(v.delay,0,99,x=>{v.delay=x;save();})),
+    ctl("Vibrato rate (0–99)",num(v.rate,0,99,x=>{v.rate=x;save();})),
+    ctl("Vibrato depth (0–99)",num(v.depth,0,99,x=>{v.depth=x;save();}))
+  );
+}
+function renderLine(p) {
+  const d=p.cz.decoded, L=d.lines[activeLine-1], host=$("lineControls"), save=()=>persist();
+  const used=activeLine===1?d.lineSelect!=="2":(d.lineSelect==="2"||d.lineSelect==="1+2'");
+  $("lineTitle").textContent="Line "+activeLine+(used?"":" (not used with line select "+d.lineSelect+")");
+  const mods=[["none","None"],["ring","Ring"],["noise","Noise"]];
+  if(!mods.some(m=>m[0]===L.modulation)) mods.push([L.modulation,L.modulation]);
+  host.append(
+    ctl("Waveform 1",sel(WAVE_OPTS,L.wave1||1,x=>{L.wave1=+x;save();})),
+    ctl("Waveform 2 (optional)",sel([["","None"],...WAVE_OPTS.slice(0,5)],L.wave2||"",x=>{L.wave2=x?+x:null;save();}))
+  );
+  if(activeLine===1) host.append(ctl("Modulation",sel(mods,L.modulation,x=>{L.modulation=x;save();})));
+  host.append(
+    ctl("Amplitude key follow (0–9)",num(L.dcaKeyFollow,0,9,x=>{L.dcaKeyFollow=x;save();})),
+    ctl("Wave key follow (0–9)",num(L.dcwKeyFollow,0,9,x=>{L.dcwKeyFollow=x;save();}))
+  );
+}
+const ENV_KINDS=[["DCA","Amplitude (DCA)"],["DCW","Waveform (DCW)"],["DCO","Pitch (DCO)"]];
+function renderEnvelope(p) {
+  const d=p.cz.decoded, es=$("envSelect"), old=es.value, save=()=>persist();
+  es.innerHTML="";
+  ENV_KINDS.forEach(([k,t])=>es.appendChild(mk("option",{value:activeLine+"-"+k,textContent:"Line "+activeLine+" · "+t})));
+  if([...es.options].some(o=>o.value===old)) es.value=old;
+  const kind=es.value.split("-")[1], env=d.lines[activeLine-1][kind];
+  $("envTitle").textContent="Line "+activeLine+" · "+kind+" envelope";
+  const ee=$("envEnd"); ee.innerHTML="";
+  for(let i=1;i<=8;i++) ee.appendChild(mk("option",{value:i,textContent:i}));
+  ee.value=env.end; ee.onchange=()=>{env.end=+ee.value;save();renderEnvelope(p);};
+  const su=$("envSustain"); su.innerHTML="";
+  su.appendChild(mk("option",{value:0,textContent:"None"}));
+  for(let i=1;i<=8;i++) su.appendChild(mk("option",{value:i,textContent:i}));
+  su.value=env.steps.findIndex(s=>s.sustain)+1;
+  su.onchange=()=>{env.steps.forEach((s,i)=>{s.sustain=(+su.value===i+1);});save();renderEnvelope(p);};
+  const X=i=>12+i*(576/7), Y=l=>135-clamp(l,0,99)/99*118, pt=i=>X(i)+","+Y(env.steps[i].level);
+  const act=env.steps.slice(0,env.end).map((s,i)=>pt(i)).join(" ");
+  const rest=env.steps.slice(env.end-1).map((s,i)=>pt(i+env.end-1)).join(" ");
+  $("graph").innerHTML='<polyline points="'+rest+'" fill="none" stroke="#83b9ff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 4"/>'+
+    '<polyline points="'+act+'" fill="none" stroke="#83b9ff" stroke-width="3" stroke-linejoin="round"/>'+
+    env.steps.map((s,i)=>'<circle cx="'+X(i)+'" cy="'+Y(s.level)+'" r="'+(s.sustain?7:4)+'" fill="#83b9ff" fill-opacity="'+(i<env.end?1:.3)+'"'+
+      (s.sustain?' stroke="#fff" stroke-width="2"':'')+'/>').join("");
+  const host=$("envelope"); host.innerHTML="";
+  env.steps.forEach((stage,i)=>{
+    const box=mk("div",{className:"stage"}); if(i>=env.end) box.style.opacity=".45";
+    box.appendChild(mk("strong",{textContent:i+1}));
+    for(const k of ["rate","level"]) {
+      const input=mk("input",{type:"number",min:0,max:99,value:stage[k]});
+      input.setAttribute("aria-label","Step "+(i+1)+" "+k);
+      input.onchange=()=>{stage[k]=clamp(input.value,0,99);input.value=stage[k];save();renderEnvelope(p);};
+      box.append(mk("label",{textContent:k.toUpperCase()}),input);
     }
-    libReady=true;
-  } catch(err) { say("Could not read the saved library ("+(err.message||err)+"). Auto-save is off so the file is not overwritten."); }
+    host.appendChild(box);
+  });
 }
-
-/* ===SEND-BEGIN=== */
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const VERIFY_FIRST_DELAY_MS=4000, VERIFY_WAIT_MS=5000, VERIFY_ATTEMPTS=3;   // the synth can be busy storing a received bank
-let pendingVerify=null;
-function checkVerify(msg) {                         // called with every complete SysEx received
-  if(!pendingVerify) return;
-  const p=parseDx7(msg); if(!p.raws||p.raws.length!==32) return;
-  const {raws,done}=pendingVerify; pendingVerify=null;
-  const r=compareBanks(raws,p.raws), slots=ds=>ds.map(d=>d.slot).join(", ");
-  let text;
-  if(r.exact) text="Verified: the synth holds exactly this bank (32 voices).";
-  else if(r.same) text="Verified, ignoring unused bits: "+r.diffs.length+" voice(s) differ only in bits the format doesn't use (slots "+slots(r.diffs)+").";
-  else { const real=r.diffs.filter(d=>!d.unusedBitsOnly);
-    text="MISMATCH: "+real.length+" voice(s) differ (slots "+slots(real)+"). If nothing changed at all, check memory protect and the synth's receive channel."; }
-  say(text); monitorLog(text); if(done) done();
-}
-async function verifyAgainst(raws) {                // requests the bank up to VERIFY_ATTEMPTS times
-  for(let i=0;i<VERIFY_ATTEMPTS;i++) {
-    let finished=false;
-    const got=new Promise(res=>{ pendingVerify={raws,done:()=>{ finished=true; res(); }}; });
-    await request(0x09,i?"read-back (attempt "+(i+1)+" of "+VERIFY_ATTEMPTS+")":"read-back of the bank");
-    await Promise.race([got,sleep(VERIFY_WAIT_MS)]);
-    if(finished) return true;
-    pendingVerify=null; monitorLog("no read-back yet (attempt "+(i+1)+" of "+VERIFY_ATTEMPTS+")");
-  }
-  say("No read-back after "+VERIFY_ATTEMPTS+" requests, so the send could not be verified. Check, in order: the MIDI switch position, SYS INFO available and memory protect off on the synth (they may need setting again after a power cycle), the channel, and the cables. 'Play test note' checks the path to the synth; 'Verify bank on synth' retries later.");
-  return false;
-}
-function selectedBank() {                           // the 32 raw voices of the selected group, or null (with a message)
-  const v=currentVoice(); if(!v) { say("Select a voice in the group you want to use."); return null; }
-  const g=groupVoices(v.bank);
-  if(g.length!==32) { say("A bank has exactly 32 voices; '"+v.bank+"' has "+g.length+"."); return null; }
-  return {name:v.bank,raws:g.map(x=>x.raw)};
-}
-async function verifyBankNow() {
-  const b=selectedBank(); if(!b) return;
-  if(!midiNames.out||!midiNames.in) return say("Connect both the MIDI output and input first.");
-  say("Reading the synth's bank back to compare it with '"+b.name+"' …");
-  await verifyAgainst(b.raws);
-}
-async function sendBank() {
-  const b=selectedBank(); if(!b) return;
-  if(!midiNames.out) return say("Connect the MIDI output first.");
-  const verify=$("verifyBank").checked;
-  if(verify&&!midiNames.in) return say("Connect the MIDI input too, or untick 'verify by reading back'.");
-  const raws=b.raws;
-  if(raws.some(r=>r.length!==128||r.some(x=>x<0||x>0x7F))) return say("Some voice data is not valid 7-bit MIDI data, so nothing was sent.");
-  const ch=Math.max(1,Math.min(16,Number($("devChannel").value)||1))-1;
-  const q="Send the 32 voices of '"+b.name+"' to the synth on channel "+(ch+1)+"? This OVERWRITES all 32 voices in its memory. "+
-    "Memory protect must be OFF and the synth's receive channel must match.";
-  const yes=tdialog?.ask?await tdialog.ask(q,{title:"FM Studio"}):confirm(q);
-  if(!yes) return say("Send cancelled.");
-  const msg=buildBankMessage(raws,ch);
-  $("sendBank").disabled=true;
-  try {
-    say("Sending 32 voices ("+msg.length+" bytes) …");
-    if(!await call("midi_send_message",{bytes:msg})) return;
-    monitorLog("→ sent bank '"+b.name+"' ("+msg.length+" bytes, channel "+(ch+1)+")");
-    if(!verify) return say("Sent "+msg.length+" bytes. Not verified: check the synth.");
-    say("Sent. Giving the synth a few seconds to store it, then reading the bank back …");
-    await sleep(VERIFY_FIRST_DELAY_MS);             // 4 KB takes over a second at MIDI speed, plus the synth's own storing time
-    await verifyAgainst(raws);
-  } finally { $("sendBank").disabled=false; }
-}
-$("sendBank").onclick=sendBank;
-$("verifyNow").onclick=verifyBankNow;
-/* ===SEND-END=== */
-
-/* ---------- files ---------- */
-async function saveBytes(bytes,name) {
-  if(tinvoke&&tdialog?.save) {
-    try {
-      const path=await tdialog.save({defaultPath:name,filters:[{name:"SysEx",extensions:["syx"]}]});
-      if(!path) return say("Save cancelled.");
-      await tinvoke("write_binary_file",{path,bytes}); say("Saved "+path);
-    } catch(err) { say("Save failed: "+(err.message||err)); }
+function render() {
+  renderList();
+  const p=current();
+  ["globalControls","lineControls","envelope","graph"].forEach(id=>{$(id).innerHTML="";});
+  if(!p) { $("patchName").value=""; return; }
+  $("patchName").value=p.name;
+  if(!p.cz) {
+    $("globalControls").innerHTML='<p class="status">This is an old prototype patch without CZ data. <button id="toCz">Convert to an editable CZ patch (starts from Init)</button></p>';
+    $("toCz").onclick=()=>{p.cz=czPatch(p.name,p.category,INIT_RAW).cz;delete p.lines;delete p.envelopes;persist();render();};
     return;
   }
-  const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
-  const a=document.createElement("a"); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+  renderGlobal(p); renderLine(p); renderEnvelope(p);
 }
-$("saveSyx").onclick=()=>{ if(lastDump) saveBytes(lastDump,"dump.syx"); };
-$("openSyx").onclick=async()=>{
+$("patchName").addEventListener("change",()=>{
+  const p=current();if(!p)return;
+  p.name=$("patchName").value.trim()||"Untitled patch";
+  persist();renderList();say("Patch renamed.");
+});
+$("search").addEventListener("input",renderList);
+$("lineTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-line]");if(!b)return;
+  activeLine=Number(b.dataset.line);
+  $("lineTabs").querySelectorAll("button").forEach(x=>
+    x.classList.toggle("active",x===b));
+  render();
+});
+$("envSelect").addEventListener("change",()=>{const p=current();if(p)renderEnvelope(p);});
+$("newPatch").onclick=()=>{
+  const p=czPatch("Untitled patch","User",INIT_RAW);
+  patches.unshift(p);persist();choose(p.id);say("New patch created.");
+};
+$("duplicate").onclick=()=>{
+  const p=current();if(!p)return;
+  const copy=JSON.parse(JSON.stringify(p));
+  copy.id=crypto.randomUUID();copy.name=p.name+" copy";
+  patches.unshift(copy);persist();choose(copy.id);say("Patch duplicated.");
+};
+$("delete").onclick=()=>{
+  const p=current();if(!p)return;
+  if(!confirm('Delete "'+p.name+'"?'))return;
+  patches=patches.filter(x=>x.id!==p.id);
+  selectedId=patches[0]?.id??null;persist();render();say("Patch deleted.");
+};
+const T=window.__TAURI__, tinvoke=T?.core?.invoke, tdialog=T?.dialog;
+async function askYes(msg) { return tdialog?.ask ? await tdialog.ask(msg,{title:"CZ-101 Studio"}) : confirm(msg); }
+async function saveJson(filename,data) {
+  const text=JSON.stringify(data,null,2);
+  if(tinvoke&&tdialog?.save) {
+    try {
+      const path=await tdialog.save({defaultPath:filename,filters:[{name:"JSON",extensions:["json"]}]});
+      if(!path) return say("Save cancelled.");
+      await tinvoke("write_text_file",{path,contents:text});
+      say("Saved "+path);
+    } catch(err) { say("Save failed: "+err); }
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=filename;
+  a.click();URL.revokeObjectURL(url);
+}
+async function importText(text) {
+  const data=JSON.parse(text);
+  const incoming=Array.isArray(data)?data:
+    ((data.format==="cz101-studio-library"||data.format==="cz1-studio-library")?data.patches:[data]); // second name: backups made before the rename
+  if(!Array.isArray(incoming)||!incoming.length) throw Error("No patches found");
+  const safe=incoming.map(p=>{
+    if(!p||typeof p.name!=="string"||!(p.cz||(p.lines&&p.envelopes)))
+      throw Error("Unsupported patch structure");
+    const c=JSON.parse(JSON.stringify(p));c.id=crypto.randomUUID();return ensureModel(c);
+  });
+  if(!await askYes("Import "+safe.length+" patch(es)? Existing patches are kept.")) return;
+  patches.unshift(...safe);persist();choose(safe[0].id);say("Imported "+safe.length+" patch(es).");
+}
+$("exportPatch").onclick=()=>{
+  const p=current();if(p)saveJson(p.name.replace(/[^a-z0-9_-]/gi,"_")+".json",p);
+};
+$("exportAll").onclick=()=>saveJson("cz101-studio-library.json",{
+  format:"cz101-studio-library",version:1,patches
+});
+$("importAll").onclick=async()=>{
   if(tinvoke&&tdialog?.open) {
     try {
-      const path=await tdialog.open({multiple:false,filters:[{name:"SysEx",extensions:["syx"]}]});
-      if(path) showDump(await tinvoke("read_binary_file",{path}),"Opened "+String(path).replace(/^.*[\\/]/,""));
-    } catch(err) { say("Open failed: "+(err.message||err)); }
+      const path=await tdialog.open({multiple:false,filters:[{name:"JSON",extensions:["json"]}]});
+      if(path) await importText(await tinvoke("read_text_file",{path}));
+    } catch(err) { say("Import failed: "+(err.message||err)); }
+  } else $("fileInput").click();
+};
+$("fileInput").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try { await importText(await file.text()); }
+  catch(err) { say("Import failed: "+err.message); }
+  finally { e.target.value=""; }
+};
+/* ===SYX-BEGIN=== */
+const syxBase=name=>name.replace(/^.*[\\/]/,"").replace(/\.syx$/i,"");
+async function importSyxFiles(entries) {              // entries: [{name, bytes}]
+  const notes=[]; let first=null, added=0;
+  for(const {name,bytes} of entries) {
+    const found=czParseSyx(bytes), good=found.filter(f=>f.tone), bad=found.length-good.length, fresh=[];
+    let dup=0;
+    good.forEach((f,i)=>{
+      const key=JSON.stringify(f.tone);
+      if(patches.some(p=>p.cz&&JSON.stringify(p.cz.raw)===key)) { dup++; return; }
+      fresh.push(czPatch(good.length>1?syxBase(name)+" "+(i+1):syxBase(name),"SysEx file",f.tone));
+    });
+    if(fresh.length) { patches.unshift(...fresh); first=first||fresh[0].id; added+=fresh.length; }
+    notes.push(syxBase(name)+".syx: "+(found.length?fresh.length+" new"+(dup?", "+dup+" already in library":"")+(bad?", "+bad+" invalid":""):"no CZ tone found"));
+  }
+  if(added) { persist(); choose(first); }
+  say(notes.join("  |  "));
+}
+$("importSyx").onclick=async()=>{
+  if(tinvoke&&tdialog?.open) {
+    try {
+      const sel=await tdialog.open({multiple:true,filters:[{name:"SysEx",extensions:["syx"]}]});
+      const paths=!sel?[]:Array.isArray(sel)?sel:[sel], entries=[];
+      for(const path of paths) entries.push({name:path,bytes:await tinvoke("read_binary_file",{path})});
+      if(entries.length) await importSyxFiles(entries);
+    } catch(err) { say("SysEx import failed: "+(err.message||err)); }
   } else $("syxInput").click();
 };
 $("syxInput").onchange=async e=>{
-  const f=e.target.files[0]; if(!f) return;
-  try { showDump([...new Uint8Array(await f.arrayBuffer())],"Opened "+f.name); }
-  catch(err) { say("Open failed: "+(err.message||err)); }
+  try {
+    const entries=[];
+    for(const f of e.target.files) entries.push({name:f.name,bytes:[...new Uint8Array(await f.arrayBuffer())]});
+    if(entries.length) await importSyxFiles(entries);
+  } catch(err) { say("SysEx import failed: "+(err.message||err)); }
   finally { e.target.value=""; }
+};
+/* ===SYX-END=== */
+async function diskInit() {
+  if(!tinvoke) return;
+  try {
+    const r=await tinvoke("library_load");
+    if(r.json!==null) {
+      const data=JSON.parse(r.json), list=Array.isArray(data)?data:data.patches;
+      if(!Array.isArray(list)) throw Error("unrecognised library file");
+      patches=list.map(ensureModel);selectedId=patches[0]?.id??null;
+      localStorage.setItem(STORAGE,JSON.stringify(patches));
+      render();say("Library loaded from "+r.path+" ("+patches.length+" patches).");
+    } else say("Library will be auto-saved to "+r.path);
+    diskReady=true;
+    if(r.json===null) scheduleDiskSave();
+  } catch(err) {
+    say("Could not read the saved library ("+(err.message||err)+"). Auto-save is off so the file is not overwritten.");
+  }
+}
+selectedId=patches[0]?.id??null;
+render();
+
+/* ---------- MIDI (Tauri) ---------- */
+const tauri = window.__TAURI__;
+const invoke = tauri?.core?.invoke;
+const midiNames = { out:null, in:null };
+const MAX_LOG = 300;
+const logLines = [];
+
+const hex = bytes => bytes.map(b=>b.toString(16).padStart(2,"0").toUpperCase()).join(" ");
+function updateMidiStatus() {
+  const el=$("midiStatus");
+  if(!invoke){ el.textContent="MIDI unavailable (not running in Tauri)"; return; }
+  el.textContent="MIDI out: "+(midiNames.out||"—")+" · in: "+(midiNames.in||"—");
+  el.classList.toggle("ok", !!(midiNames.out||midiNames.in));
+}
+function monitorLog(text) {
+  logLines.push(new Date().toLocaleTimeString()+"  "+text);
+  if(logLines.length>MAX_LOG) logLines.shift();
+  const m=$("monitor"), atBottom=m.scrollTop+m.clientHeight>=m.scrollHeight-8;
+  m.textContent=logLines.join("\n");
+  if(atBottom) m.scrollTop=m.scrollHeight;
+}
+function describe(bytes) {
+  const s=bytes[0];
+  if(s<0x80) return "SysEx data  "+bytes.length+" bytes  "+hex(bytes.slice(0,12))+(bytes.length>12?" …":"");
+  if(s===0xF0) {
+    const head=bytes.slice(0,12);
+    return "SysEx  "+bytes.length+" bytes  "+hex(head)+(bytes.length>head.length?" …":"");
+  }
+  const ch=(s&0x0F)+1;
+  switch(s&0xF0) {
+    case 0x80: return "Note off  ch"+ch+"  note "+bytes[1]+"  vel "+bytes[2];
+    case 0x90: return (bytes[2]?"Note on   ":"Note off  ")+"ch"+ch+"  note "+bytes[1]+"  vel "+bytes[2];
+    case 0xB0: return "CC        ch"+ch+"  #"+bytes[1]+" = "+bytes[2];
+    case 0xC0: return "Program   ch"+ch+"  "+bytes[1];
+    case 0xE0: return "Pitch bend ch"+ch;
+  }
+  return hex(bytes);
+}
+/* --- SysEx reassembly: the CZ's replies can arrive in pieces and the
+   first piece (F0 44 00 00 7n 30) has no F7. Collect until F7. --- */
+let sysexBuf=null, sysexTimer=null, lastTone=null, lastProgramLabel="", verifyRaw=null, verifyTimer=null, batchResolve=null, bankStop=false;
+const isData=b=>b<0x80;
+function finishSysex(buf) {
+  if(batchResolve) { const r=batchResolve; batchResolve=null; r(buf); }
+  $("lastSysex").value=hex(buf);
+  $("sysexInfo").textContent=buf.length+" bytes";
+  monitorLog("SysEx complete: "+buf.length+" bytes");
+  inspectToneDump(buf);
+}
+function feedSysex(bytes) {
+  if(bytes[0]===0xF0) {                 // new message starts
+    if(sysexBuf) monitorLog("(discarded an incomplete SysEx of "+sysexBuf.length+" bytes)");
+    sysexBuf=[];
+  } else if(!sysexBuf) return false;    // not part of any SysEx
+  const body=bytes.slice(0,-1), last=bytes[bytes.length-1];
+  const ends=last===0xF7;
+  if(!(bytes[0]===0xF0 || body.every(isData) && (ends||isData(last)))) return false;
+  sysexBuf.push(...bytes);
+  clearTimeout(sysexTimer);
+  if(ends) { const buf=sysexBuf; sysexBuf=null; finishSysex(buf); }
+  else sysexTimer=setTimeout(()=>{
+    monitorLog("SysEx still incomplete after 3s ("+sysexBuf.length+" bytes so far)");
+  },3000);
+  return true;
+}
+
+/* --- CZ tone dump check (layout from the community CZ-101 spec) --- */
+const CZ_END_STEPS={pmal:20,pmwl:37,pmpl:54,psal:77,pswl:94,pspl:111};
+function inspectToneDump(buf) {
+  lastTone=null; $("importTone").disabled=true;
+  const info=$("toneInfo"), box=$("toneHex");
+  const head=buf.slice(0,6);
+  const isCz=buf.length>=7 && head[0]===0xF0 && head[1]===0x44 &&
+    head[2]===0 && head[3]===0 && (head[4]&0xF0)===0x70 && head[5]===0x30;
+  if(!isCz) { info.textContent=""; box.value=""; return; }
+  const payload=buf.slice(6,-1);
+  if(payload.length!==256) {
+    info.textContent="unexpected payload length "+payload.length+" (expected 256)";
+    box.value=""; return;
+  }
+  if(payload.some(b=>b>0x0F)) {
+    info.textContent="payload has non-nibble bytes: not a nibblized tone";
+    box.value=""; return;
+  }
+  const t=[];
+  for(let i=0;i<128;i++) t.push(payload[2*i]|(payload[2*i+1]<<4));
+  box.value=hex(t);
+  if(verifyRaw) {
+    clearTimeout(verifyTimer);
+    const bad=verifyRaw.reduce((n,b,i)=>n+(b!==t[i]),0);
+    const msg=bad===0?"Verified: that slot now holds exactly the patch that was sent."
+      :"Read-back differs from what was sent ("+bad+" of 128 bytes differ).";
+    say(msg); monitorLog(msg); verifyRaw=null;
+  }
+  const checks=[
+    ["line select/octave (byte 0 ≤ 0F)", t[0]<=0x0F],
+    ["detune sign (byte 1 is 00 or 01)", t[1]===0||t[1]===1],
+    ["detune range (byte 3 ≤ 2F)", t[3]<=0x2F],
+    ["vibrato wave (byte 4 is 08/04/20/02)", [0x08,0x04,0x20,0x02].includes(t[4])],
+    ["all six envelope end steps ≤ 7", Object.values(CZ_END_STEPS).every(o=>t[o]<=7)]
+  ];
+  const passed=checks.filter(c=>c[1]).length;
+  info.textContent=passed===checks.length
+    ? "layout check: 5/5 passed (looks like a valid tone)"
+    : "layout check: "+passed+"/5 passed (suspect data)";
+  info.className=passed===checks.length?"ok":"danger";
+  if(passed===checks.length) { lastTone=t; $("importTone").disabled=false; }
+  checks.filter(c=>!c[1]).forEach(c=>monitorLog("  ✗ "+c[0]));
+}
+
+function onMidiMessage({bytes}) {
+  if(!bytes||!bytes.length) return;
+  monitorLog(describe(bytes));
+  feedSysex(bytes);
+}
+async function call(cmd,args) {
+  if(!invoke) { say("MIDI needs the Tauri app (not a plain browser)."); return null; }
+  try { return await invoke(cmd,args); }
+  catch(err) { say("MIDI error: "+err); monitorLog("ERROR "+err); return null; }
+}
+function fillSelect(sel,ports) {
+  sel.innerHTML="";
+  if(!ports||!ports.length) {
+    const o=document.createElement("option");
+    o.textContent="No ports found"; o.value=""; sel.appendChild(o); return;
+  }
+  ports.forEach(p=>{
+    const o=document.createElement("option");
+    o.value=p.index; o.textContent=p.name; sel.appendChild(o);
+  });
+}
+async function refreshPorts() {
+  fillSelect($("outSelect"), await call("midi_list_ports"));
+  fillSelect($("inSelect"), await call("midi_list_inputs"));
+  say("Port list refreshed.");
+}
+function selectedPort(sel) {
+  if(sel.value==="") { say("No port selected."); return null; }
+  return { index:Number(sel.value), name:sel.options[sel.selectedIndex].textContent };
+}
+$("midiRefresh").onclick=refreshPorts;
+$("outConnect").onclick=async()=>{
+  const p=selectedPort($("outSelect")); if(!p) return;
+  const r=await call("midi_connect_output",{index:p.index});
+  if(r){ midiNames.out=p.name; updateMidiStatus(); say(r); monitorLog(r); }
+};
+$("inConnect").onclick=async()=>{
+  const p=selectedPort($("inSelect")); if(!p) return;
+  const r=await call("midi_connect_input",{index:p.index});
+  if(r){ midiNames.in=p.name; updateMidiStatus(); say(r); monitorLog(r); }
+};
+$("midiDisconnect").onclick=async()=>{
+  await call("midi_disconnect_output"); await call("midi_disconnect_input");
+  midiNames.out=midiNames.in=null; updateMidiStatus(); say("MIDI disconnected.");
+};
+const testChannel=()=>clamp($("testChannel").value,1,16)-1;
+$("testNote").onclick=async()=>{
+  const ch=testChannel();
+  if(await call("midi_send_message",{bytes:[0x90|ch,60,100]})===null) return;
+  monitorLog("→ Note on ch"+(ch+1)+" 60");
+  setTimeout(()=>call("midi_send_message",{bytes:[0x80|ch,60,0]}),400);
+};
+$("allNotesOff").onclick=async()=>{
+  const ch=testChannel();
+  if(await call("midi_send_message",{bytes:[0xB0|ch,123,0]})!==null)
+    monitorLog("→ All notes off ch"+(ch+1));
+};
+
+/* --- request a tone dump --- */
+(function buildProgramList(){
+  const sel=$("reqProgram");
+  const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o);};
+  for(let i=0;i<16;i++) add(i,"Preset "+(i+1));
+  for(let i=0;i<16;i++) add(0x20+i,"Internal "+(i+1));
+  for(let i=0;i<16;i++) add(0x40+i,"Cartridge "+(i+1));
+  add(0x60,"Temp area (current sound)");
+  sel.value=0;
+})();
+(function buildSendTargets(){
+  const sel=$("sendTarget");
+  const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o);};
+  add(0x60,"Temp area (nothing stored)");
+  for(let i=0;i<16;i++) add(0x20+i,"Internal "+(i+1)+" (overwrites)");
+  for(let i=0;i<16;i++) add(0x40+i,"Cartridge "+(i+1)+" (overwrites)");
+})();
+$("reqTone").onclick=async()=>{
+  const program=Number($("reqProgram").value), ch=testChannel();
+  sysexBuf=null; lastProgramLabel=$("reqProgram").selectedOptions[0].textContent;
+  const r=await call("midi_request_tone",{program,channel:ch});
+  if(r){ say(r); monitorLog("→ "+r); }
+};
+$("sendPatch").onclick=async()=>{
+  const p=current(); if(!p) return say("Select a patch first.");
+  if(!p.cz||!Array.isArray(p.cz.raw)||p.cz.raw.length!==128)
+    return say("This patch has no CZ data. Convert it first.");
+  const tone=encodeTone(p.cz.decoded,p.cz.raw);
+  const prog=Number($("sendTarget").value), where=$("sendTarget").selectedOptions[0].textContent;
+  const q=prog===0x60
+    ? `Send "${p.name}" to the temporary sound area? It replaces the sound currently loaded for playing, not stored memory.`
+    : prog>=0x40
+      ? `Send "${p.name}" to ${where}? This OVERWRITES that patch on the cartridge. It only works if the cartridge is writable.`
+      : `Send "${p.name}" to ${where}? This OVERWRITES that stored patch on the synth.`;
+  if(!await askYes(q)) return;
+  const r=await call("midi_send_tone",{tone,channel:testChannel(),program:prog,singleMessage:$("singleMsg").checked});
+  if(r) {
+    say(r); monitorLog("→ "+r);
+    if($("verifySend").checked) {
+      verifyRaw=tone.slice();
+      await new Promise(res=>setTimeout(res,400));
+      sysexBuf=null;
+      await call("midi_request_tone",{program:prog,channel:testChannel()});
+      clearTimeout(verifyTimer);
+      verifyTimer=setTimeout(()=>{ if(verifyRaw){ verifyRaw=null; say("No read-back received, so the send could not be verified."); } },4000);
+    }
+  }
+};
+$("redecode").onclick=async()=>{
+  const list=patches.filter(p=>p.cz&&Array.isArray(p.cz.raw)&&p.cz.raw.length===128);
+  if(!list.length) return say("No CZ-imported patches to re-decode.");
+  if(!await askYes("Reset "+list.length+" CZ patch(es) to the data originally read from the synth? Your editor changes to them will be lost."))return;
+  list.forEach(p=>{p.cz.decoded=parseTone(p.cz.raw);p.cz.v=3;});
+  persist();render();say("Reset "+list.length+" patch(es) to their original data.");
+};
+/* ===BANK-BEGIN=== */
+const BANKS={preset:["Preset",0x00],internal:["Internal",0x20],cart:["Cartridge",0x40]};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function waitDump(ms) {
+  return new Promise(res=>{
+    const t=setTimeout(()=>{batchResolve=null;res(null);},ms);
+    batchResolve=b=>{clearTimeout(t);res(b);};
+  });
+}
+async function dumpBank(key) {
+  const [label,base]=BANKS[key], out={neu:0,same:0,bad:0,none:0,skipped:0}, fresh=[];
+  let misses=0;
+  for(let i=0;i<16&&!bankStop;i++) {
+    const name="CZ "+label+" "+(i+1);
+    say("Dumping "+name+" …");
+    const wait=waitDump(3000);
+    sysexBuf=null;
+    const r=await call("midi_request_tone",{program:base+i,channel:testChannel()});
+    if(r===null) { batchResolve=null; out.skipped=16-i; break; }
+    const buf=await wait;
+    if(bankStop) break;
+    if(!buf) {
+      out.none++; misses++;
+      if(i===0||misses>=3) { out.skipped=16-i-1; monitorLog(name+": no reply, skipping the rest of this bank. Play a key on the synth: if no note shows in the monitor, check the input cable; if notes do show, power-cycle the synth in case a transfer is stuck."); break; }
+      await sleep(200); continue;
+    }
+    misses=0;
+    const res=czParseDump(buf);
+    if(res.error) { out.bad++; monitorLog(name+": "+res.error); await sleep(150); continue; }
+    const same=patches.some(p=>p.name===name&&p.cz&&JSON.stringify(p.cz.raw)===JSON.stringify(res.tone));
+    if(same) out.same++; else { fresh.push(czPatch(name,label,res.tone)); out.neu++; }
+    await sleep(150);
+  }
+  if(fresh.length) { patches.unshift(...fresh); persist(); }
+  out.first=fresh[0]?.id;
+  return out;
+}
+const bankSummary=o=>o.neu+" new, "+o.same+" unchanged, "+o.bad+" invalid"+
+  (o.none?", "+o.none+" no reply":"")+(o.skipped?", "+o.skipped+" skipped":"");
+$("bankDump").onclick=async()=>{
+  if(!midiNames.out||!midiNames.in) return say("Connect both the MIDI output and input first.");
+  const key=$("bankSel").value, keys=key==="all"?["preset","internal","cart"]:[key], lines=[];
+  bankStop=false; $("bankDump").disabled=true; $("bankCancel").disabled=false;
+  let first=null;
+  try {
+    for(const k of keys) { if(bankStop) break; const o=await dumpBank(k); first=first||o.first; lines.push(BANKS[k][0]+": "+bankSummary(o)); }
+  } finally { $("bankDump").disabled=false; $("bankCancel").disabled=true; batchResolve=null; }
+  if(first) selectedId=first;
+  render();
+  const msg=lines.join("  |  ")+(bankStop?"  (cancelled)":"");
+  say(msg); monitorLog("Bank dump: "+msg);
+};
+$("bankCancel").onclick=()=>{ bankStop=true; if(batchResolve) { const r=batchResolve; batchResolve=null; r(null); } };
+/* ===BANK-END=== */
+/* ===UPLOAD-BEGIN=== */
+function uploadPlan(group) {
+  const isBank=GROUP_ORDER.includes(group);
+  const items=patches.filter(p=>p.cz&&Array.isArray(p.cz.raw)&&p.cz.raw.length===128&&groupOf(p)===group);
+  if(!isBank) return items.slice(0,16).map((p,i)=>({slot:i+1,patch:p}));
+  const bySlot=new Map();
+  items.forEach(p=>{const n=slotOf(p); if(n>=1&&n<=16&&!bySlot.has(n)) bySlot.set(n,p);});
+  return [...bySlot.entries()].sort((a,b)=>a[0]-b[0]).map(([slot,patch])=>({slot,patch}));
+}
+function refreshUpSource() {
+  const sel=$("upSource"), keep=sel.value, groups=new Map();
+  patches.forEach(p=>{ if(p.cz&&Array.isArray(p.cz.raw)&&p.cz.raw.length===128) groups.set(groupOf(p),(groups.get(groupOf(p))||0)+1); });
+  sel.innerHTML="";
+  [...groups].forEach(([g,n])=>{ const o=document.createElement("option"); o.value=g; o.textContent=g+" ("+Math.min(n,16)+")"; sel.appendChild(o); });
+  if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
+}
+let upStop=false;
+function setUploadBusy(b) {
+  $("upGo").disabled=b; $("upCancel").disabled=!b;
+  ["bankDump","sendPatch","reqTone"].forEach(id=>{$(id).disabled=b;});
+}
+async function uploadBank(group,key) {
+  const [label,base]=BANKS[key], plan=uploadPlan(group), single=$("singleMsg").checked, verify=$("verifySend").checked;
+  const out={sent:0,verified:0,mismatch:[],unverified:0,failed:false};
+  for(const {slot,patch} of plan) {
+    if(upStop) break;
+    const tone=encodeTone(patch.cz.decoded,patch.cz.raw), prog=base+slot-1;
+    say("Uploading "+patch.name+" → "+label+" "+slot+" …");
+    const r=await call("midi_send_tone",{tone,channel:testChannel(),program:prog,singleMessage:single});
+    if(r===null) { out.failed=true; break; }
+    out.sent++;
+    if(verify) {
+      await sleep(300);
+      const wait=waitDump(3000); sysexBuf=null;
+      await call("midi_request_tone",{program:prog,channel:testChannel()});
+      const buf=await wait, res=buf?czParseDump(buf):null;
+      if(!res||!res.tone) out.unverified++;
+      else if(JSON.stringify(res.tone)===JSON.stringify(tone)) out.verified++;
+      else out.mismatch.push(slot);
+    }
+    await sleep(150);
+  }
+  return out;
+}
+$("upGo").onclick=async()=>{
+  if(!midiNames.out) return say("Connect the MIDI output first.");
+  const group=$("upSource").value, key=$("upTarget").value, plan=uploadPlan(group);
+  if(!plan.length) return say("No sendable CZ patches in that group.");
+  const label=BANKS[key][0];
+  const preview=plan.slice(0,3).map(x=>label+" "+x.slot+" ← "+x.patch.name).join(", ")+(plan.length>3?", …":"");
+  if(!await askYes("Upload "+plan.length+" patch(es) from "+group+" to "+label+" on the synth? This OVERWRITES those slots"+
+    (key==="cart"?" on the cartridge (it must be writable)":"")+". "+preview)) return;
+  upStop=false; setUploadBusy(true);
+  let o;
+  try { o=await uploadBank(group,key); } finally { setUploadBusy(false); batchResolve=null; }
+  const parts=[o.sent+" of "+plan.length+" sent to "+label];
+  if($("verifySend").checked) parts.push(o.verified+" verified"+(o.mismatch.length?", MISMATCH in slots "+o.mismatch.join(", "):"")+(o.unverified?", "+o.unverified+" not read back":""));
+  if(o.failed) parts.push("stopped after an error");
+  if(upStop) parts.push("cancelled");
+  say(parts.join("  |  ")); monitorLog("Bank upload: "+parts.join(" | "));
+};
+$("upCancel").onclick=()=>{ upStop=true; if(batchResolve) { const r=batchResolve; batchResolve=null; r(null); } };
+/* ===UPLOAD-END=== */
+$("importTone").onclick=()=>{
+  if(!lastTone) return say("No valid tone dump to import yet.");
+  const p=toneToPatch(lastTone,"CZ "+(lastProgramLabel||"import"));
+  patches.unshift(p); persist(); selectedId=p.id; render();
+  say("Imported \""+p.name+"\" into the library.");
 };
 $("clearMonitor").onclick=()=>{ logLines.length=0; $("monitor").textContent=""; };
 
-updateStatus();
-if(tinvoke) refreshPorts();
-renderLibrary(); renderVoice(); libraryInit();
+if(tauri?.event?.listen) {
+  tauri.event.listen("midi-message", e=>onMidiMessage(e.payload));
+}
+updateMidiStatus();
+if(invoke) refreshPorts();
+diskInit();
 </script>
 </body>
 </html>
